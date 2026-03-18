@@ -1,0 +1,130 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: autohire-postgres
+    environment:
+      POSTGRES_USER: autohire
+      POSTGRES_PASSWORD: autohire_secret
+      POSTGRES_DB: autohire_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - autohire-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autohire"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: autohire-gateway
+    ports:
+      - "3000:3000"
+    env_file: .env
+    depends_on:
+      - auth-service
+      - resume-service
+      - interview-service
+      - evaluation-service
+      - scheduling-service
+      - notification-service
+    networks:
+      - autohire-network
+
+  auth-service:
+    build: ./services/auth-service
+    container_name: autohire-auth
+    ports:
+      - "3001:3001"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autohire-network
+
+  resume-service:
+    build: ./services/resume-service
+    container_name: autohire-resume
+    ports:
+      - "3002:3002"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      - autohire-network
+
+  interview-service:
+    build: ./services/interview-service
+    container_name: autohire-interview
+    ports:
+      - "3003:3003"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autohire-network
+
+  evaluation-service:
+    build: ./services/evaluation-service
+    container_name: autohire-evaluation
+    ports:
+      - "3004:3004"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autohire-network
+
+  scheduling-service:
+    build: ./services/scheduling-service
+    container_name: autohire-scheduling
+    ports:
+      - "3005:3005"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autohire-network
+
+  notification-service:
+    build: ./services/notification-service
+    container_name: autohire-notification
+    ports:
+      - "3006:3006"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - autohire-network
+
+  frontend:
+    build: ./frontend
+    container_name: autohire-frontend
+    ports:
+      - "3010:3000"
+    env_file: .env
+    depends_on:
+      - api-gateway
+    networks:
+      - autohire-network
+
+volumes:
+  pgdata:
+  uploads:
+
+networks:
+  autohire-network:
+    driver: bridge

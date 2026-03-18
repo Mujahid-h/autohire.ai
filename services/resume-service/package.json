@@ -1,0 +1,21 @@
+{
+  "name": "autohire-resume-service",
+  "version": "1.0.0",
+  "description": "Resume processing service for AutoHire AI",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "dev": "node index.js" },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.6.0",
+    "sequelize": "^6.35.0",
+    "pg": "^8.11.3",
+    "pg-hstore": "^2.3.4",
+    "jsonwebtoken": "^9.0.2",
+    "joi": "^17.11.0",
+    "winston": "^3.11.0"
+  }
+}
